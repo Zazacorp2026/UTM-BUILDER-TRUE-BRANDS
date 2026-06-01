@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UTM Taxonomy Builder — Meta</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0f;--surface:#12121a;--surface2:#1c1c28;--border:#2a2a3d;--accent:#0082fb;--accent2:#00c6ff;--text:#e8e8f0;--muted:#6b6b8a;--success:#00e5a0;--warn:#ffb830;--mono:'Space Mono',monospace;--sans:'Sora',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;padding:24px 16px}
+.header{text-align:center;margin-bottom:28px}
+.badge{display:inline-flex;align-items:center;gap:6px;background:#1877f2;color:#fff;font-family:var(--mono);font-size:10px;padding:4px 12px;border-radius:20px;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+h1{font-size:24px;font-weight:700;color:#fff;letter-spacing:-0.5px}
+.sub{color:var(--muted);font-size:13px;margin-top:5px}
+.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:4px;max-width:560px;margin:0 auto 24px}
+.tab{flex:1;padding:9px 8px;border:none;background:transparent;color:var(--muted);font-family:var(--sans);font-size:12px;font-weight:600;border-radius:8px;cursor:pointer;transition:all .2s}
+.tab.active{background:var(--accent);color:#fff}
+.panel{display:none}.panel.active{display:block}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:860px;margin:0 auto 16px}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}}
+.field{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;transition:border-color .2s}
+.field:focus-within{border-color:var(--accent)}
+.field label{display:flex;align-items:center;gap:6px;font-size:10px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.param{background:var(--surface2);color:var(--accent2);padding:2px 7px;border-radius:4px;font-size:9px}
+.req{color:var(--warn)}
+.field input,.field select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:var(--sans);font-size:13px;padding:9px 11px;outline:none;transition:border-color .2s}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+.field input::placeholder{color:var(--muted);font-size:12px}
+.field select option{background:var(--surface2)}
+.hint{font-size:10px;color:var(--muted);margin-top:5px;font-style:italic}
+.span2{grid-column:span 2}
+@media(max-width:600px){.span2{grid-column:span 1}}
+.out-wrap{max-width:860px;margin:0 auto 16px}
+.out-label{font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;display:flex;justify-content:space-between}
+.url-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;font-family:var(--mono);font-size:11px;word-break:break-all;line-height:1.8;min-height:54px}
+.c-base{color:var(--muted)}.c-key{color:var(--accent2)}.c-val{color:var(--success)}.c-sep{color:var(--warn)}
+.btn-row{display:flex;gap:8px;max-width:860px;margin:0 auto 24px;flex-wrap:wrap}
+.btn{flex:1;min-width:120px;padding:11px 16px;border-radius:8px;border:none;font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-p{background:var(--accent);color:#fff}.btn-p:hover{background:var(--accent2);color:#000}
+.btn-s{background:var(--surface2);color:var(--text);border:1px solid var(--border)}.btn-s:hover{border-color:var(--accent);color:var(--accent2)}
+.bk{max-width:860px;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.bk-title{padding:10px 16px;font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border)}
+table{width:100%;border-collapse:collapse}
+th{background:var(--surface2);padding:9px 14px;font-family:var(--mono);font-size:10px;color:var(--muted);text-align:left;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--border)}
+td{padding:10px 14px;font-size:12px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:10px}
+.tk{background:rgba(0,198,255,.15);color:var(--accent2)}
+.tv{background:rgba(0,229,160,.15);color:var(--success)}
+.te{background:rgba(255,184,48,.15);color:var(--warn)}
+/* TAXONOMY */
+.tax-grid{max-width:860px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.tax-grid{grid-template-columns:1fr}}
+.tax-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px}
+.tax-card h3{font-family:var(--mono);font-size:11px;color:var(--accent2);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.tax-card h3 span{font-family:var(--sans);color:var(--muted);font-size:10px;font-weight:400;letter-spacing:0;text-transform:none;margin-left:4px}
+.ti{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px}
+.ti:last-child{border-bottom:none}
+.ti .k{color:var(--text);font-weight:500;font-family:var(--mono);font-size:10px}
+.ti .v{color:var(--muted);font-size:11px;text-align:right;max-width:60%}
+.note{margin-top:10px;padding:10px;background:var(--surface2);border-radius:8px;font-size:11px;color:var(--muted);line-height:1.6}
+/* HISTORY */
+.hist-list{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.hist-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hist-url{font-family:var(--mono);font-size:10px;color:var(--text);word-break:break-all;flex:1;line-height:1.6}
+.hist-ts{font-size:10px;color:var(--muted);white-space:nowrap;padding-top:2px}
+.cbtn{background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:5px;padding:4px 9px;font-size:10px;cursor:pointer;white-space:nowrap;font-family:var(--mono);transition:all .2s}
+.cbtn:hover{border-color:var(--accent);color:var(--accent2)}
+.no-hist{color:var(--muted);font-size:13px;text-align:center;padding:40px;font-style:italic}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--success);color:#000;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;font-family:var(--sans);transform:translateY(60px);opacity:0;transition:all .3s;z-index:100;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+.sl{max-width:860px;margin:0 auto 8px;font-size:10px;color:var(--muted);font-family:var(--mono);text-transform:uppercase;letter-spacing:1px}
+.hist-actions{max-width:860px;margin:12px auto 0;display:flex;gap:8px;flex-wrap:wrap}
+.btn-sm{flex:none;min-width:auto;padding:9px 14px;font-size:12px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="badge">&#x1F4CA; Meta Ads</div>
+  <h1>UTM Taxonomy Builder</h1>
+  <p class="sub">Genera y estandariza URLs con parámetros UTM para campañas de Meta</p>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('builder',this)">🔧 Builder</button>
+  <button class="tab" onclick="switchTab('taxonomy',this)">📋 Taxonomía</button>
+  <button class="tab" onclick="switchTab('history',this)">🕐 Historial</button>
+</div>
+
+<!-- BUILDER -->
+<div class="panel active" id="panel-builder">
+  <div class="form-grid">
+    <div class="field span2">
+      <label>URL de destino <span class="req">*</span></label>
+      <input id="base_url" type="text" placeholder="https://tusitio.com/landing" oninput="upd()">
+    </div>
+    <div class="field">
+      <label><span class="param">utm_source</span> Fuente <span class="req">*</span></label>
+      <select id="utm_source" onchange="upd()">
+        <option value="">— Seleccionar —</option>
+        <option value="facebook">facebook</option>
+        <option value="instagram">instagram</option>
+        <option value="messenger">messenger</option>
+        <option value="audience_network">audience_network</option>
+        <option value="whatsapp">whatsapp</option>
+        <option value="meta">meta (placement auto)</option>
+      </select>
+      <div class="hint">Red donde se sirve el anuncio</div>
+    </div>
+    <div class="field">
+      <label><span class="param">utm_medium</span> Medio <span class="req">*</span></label>
+      <select id="utm_medium" onchange="upd()">
+        <option value="">— Seleccionar —</option>
+        <option value="paid_social">paid_social</option>
+        <option value="cpc">cpc</option>
+        <option value="display">display</option>
+        <option value="video">video</option>
+        <option value="retargeting">retargeting</option>
+        <option value="prospecting">prospecting</option>
+      </select>
+      <div class="hint">Tipo de canal / tráfico</div>
+    </div>
+    <div class="field">
+      <label><span class="param">utm_campaign</span> Campaña <span class="req">*</span></label>
+      <input id="utm_campaign" placeholder="ej: ventas_jul25_conv" oninput="upd()">
+      <div class="hint">cliente_objetivo_mes_tipo</div>
+    </div>
+    <div class="field">
+      <label><span class="param">utm_content</span> Contenido</label>
+      <input id="utm_content" placeholder="ej: carrusel_oferta_v1" oninput="upd()">
+      <div class="hint">Formato o variante del creativo</div>
+    </div>
+    <div class="field">
+      <label><span class="param">utm_term</span> Audiencia</label>
+      <input id="utm_term" placeholder="ej: lookalike_compradores_1pct" oninput="upd()">
+      <div class="hint">Segmento de audiencia</div>
+    </div>
+    <div class="field">
+      <label>Prefijo cliente</label>
+      <input id="prefix" placeholder="ej: TSA, CLI01" oninput="upd()">
+      <div class="hint">Se antepone a utm_campaign</div>
+    </div>
+  </div>
+
+  <div class="out-wrap">
+    <div class="out-label">
+      <span>🔗 URL generada</span>
+      <span id="char-count" style="font-size:10px">0 chars</span>
+    </div>
+    <div class="url-box" id="url-preview"><span style="color:var(--muted);font-style:italic;font-size:12px">Completa los campos requeridos para generar la URL…</span></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-p" onclick="copyURL()">📋 Copiar URL</button>
+    <button class="btn btn-s" onclick="saveHist()">💾 Guardar</button>
+    <button class="btn btn-s" onclick="clearForm()">🗑️ Limpiar</button>
+  </div>
+
+  <div class="sl">Desglose de parámetros</div>
+  <div class="bk">
+    <div class="bk-title">— Parámetros UTM —</div>
+    <table>
+      <thead><tr><th>Parámetro</th><th>Valor</th><th>Descripción</th></tr></thead>
+      <tbody id="bk-body"><tr><td colspan="3" style="color:var(--muted);text-align:center;padding:16px;font-size:12px">Completa el formulario</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- TAXONOMY -->
+<div class="panel" id="panel-taxonomy">
+  <div class="tax-grid">
+    <div class="tax-card">
+      <h3>utm_source <span>— Red de entrega</span></h3>
+      <div class="ti"><span class="k">facebook</span><span class="v">Feed / Stories / Reels FB</span></div>
+      <div class="ti"><span class="k">instagram</span><span class="v">Feed / Stories / Reels IG</span></div>
+      <div class="ti"><span class="k">messenger</span><span class="v">Inbox / Stories Messenger</span></div>
+      <div class="ti"><span class="k">audience_network</span><span class="v">Red de audiencia externa</span></div>
+      <div class="ti"><span class="k">whatsapp</span><span class="v">Click-to-WhatsApp</span></div>
+      <div class="ti"><span class="k">meta</span><span class="v">Advantage+ Placements</span></div>
+    </div>
+    <div class="tax-card">
+      <h3>utm_medium <span>— Tipo de canal</span></h3>
+      <div class="ti"><span class="k">paid_social</span><span class="v">Social pago (recomendado)</span></div>
+      <div class="ti"><span class="k">cpc</span><span class="v">Costo por clic genérico</span></div>
+      <div class="ti"><span class="k">display</span><span class="v">Banners / display</span></div>
+      <div class="ti"><span class="k">video</span><span class="v">Campañas de video/views</span></div>
+      <div class="ti"><span class="k">retargeting</span><span class="v">Remarketing / custom aud.</span></div>
+      <div class="ti"><span class="k">prospecting</span><span class="v">Prospección / tráfico frío</span></div>
+    </div>
+    <div class="tax-card">
+      <h3>utm_campaign <span>— Convención</span></h3>
+      <div class="ti"><span class="k">Estructura</span><span class="v">cliente_objetivo_mes_tipo</span></div>
+      <div class="ti"><span class="k">Objetivos</span><span class="v">conv · trafico · leads · awareness</span></div>
+      <div class="ti"><span class="k">Meses</span><span class="v">ene25 · feb25 … dic25</span></div>
+      <div class="ti"><span class="k">Tipos</span><span class="v">always_on · promo · lanzamiento</span></div>
+      <div class="ti"><span class="k">Ejemplo</span><span class="v">TSA_conv_jun25_promo</span></div>
+    </div>
+    <div class="tax-card">
+      <h3>utm_content <span>— Creativo</span></h3>
+      <div class="ti"><span class="k">imagen</span><span class="v">Imagen estática</span></div>
+      <div class="ti"><span class="k">carrusel</span><span class="v">Carrusel de imágenes</span></div>
+      <div class="ti"><span class="k">video</span><span class="v">Video in-stream</span></div>
+      <div class="ti"><span class="k">reels</span><span class="v">Reels / vertical video</span></div>
+      <div class="ti"><span class="k">stories</span><span class="v">Stories formato vertical</span></div>
+      <div class="ti"><span class="k">coleccion</span><span class="v">Colección / catálogo</span></div>
+    </div>
+    <div class="tax-card" style="grid-column:span 2">
+      <h3>utm_term <span>— Segmento de audiencia</span></h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+        <div class="ti"><span class="k">lookalike_1pct</span><span class="v">LAL 1% compradores</span></div>
+        <div class="ti"><span class="k">retarg_web_30d</span><span class="v">Visitantes web 30 días</span></div>
+        <div class="ti"><span class="k">intereses_moda</span><span class="v">Audiencia por interés</span></div>
+        <div class="ti"><span class="k">custom_crm</span><span class="v">Lista de clientes CRM</span></div>
+        <div class="ti"><span class="k">retarg_ig_90d</span><span class="v">Interacción IG 90 días</span></div>
+        <div class="ti"><span class="k">broad_25_44</span><span class="v">Amplia rango de edad</span></div>
+      </div>
+      <div class="note">💡 <strong style="color:var(--text)">Reglas:</strong> minúsculas siempre · guion_bajo en vez de espacios · máx 3 palabras · sin caracteres especiales ni tildes</div>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="panel" id="panel-history">
+  <div class="hist-list" id="hist-list">
+    <div class="no-hist">No hay URLs guardadas aún.<br>Genera y guarda desde el Builder.</div>
+  </div>
+  <div class="hist-actions">
+    <button class="btn btn-s btn-sm" onclick="exportCSV()">📥 Exportar CSV</button>
+    <button class="btn btn-s btn-sm" style="color:var(--warn)" onclick="clearHist()">🗑️ Limpiar historial</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">✓ Copiado</div>
+
+<script>
+const descs={utm_source:'Red/plataforma donde aparece el anuncio',utm_medium:'Canal o tipo de tráfico pagado',utm_campaign:'Nombre de campaña con convención estándar',utm_content:'Creativo o formato del anuncio',utm_term:'Segmento de audiencia targetizado'};
+let hist=[];
+try{hist=JSON.parse(localStorage.getItem('utm_hist')||'[]')}catch(e){}
+
+function slug(s){return s.trim().toLowerCase().replace(/\s+/g,'_').replace(/[^a-z0-9_\-\.]/g,'')}
+
+function buildURL(){
+  const base=document.getElementById('base_url').value.trim();
+  const src=document.getElementById('utm_source').value;
+  const med=document.getElementById('utm_medium').value;
+  const pfx=slug(document.getElementById('prefix').value);
+  const camp=slug(document.getElementById('utm_campaign').value);
+  const cont=slug(document.getElementById('utm_content').value);
+  const term=slug(document.getElementById('utm_term').value);
+  if(!base||!src||!med||!camp)return null;
+  const campFinal=pfx?pfx+'_'+camp:camp;
+  const pairs=[['utm_source',src],['utm_medium',med],['utm_campaign',campFinal]];
+  if(cont)pairs.push(['utm_content',cont]);
+  if(term)pairs.push(['utm_term',term]);
+  const qs=pairs.map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+  return base+(base.includes('?')?'&':'?')+qs;
+}
+
+function upd(){
+  const url=buildURL();
+  const el=document.getElementById('url-preview');
+  const cc=document.getElementById('char-count');
+  if(!url){
+    el.innerHTML='<span style="color:var(--muted);font-style:italic;font-size:12px">Completa los campos requeridos para generar la URL…</span>';
+    cc.textContent='0 chars';
+    updBK({});return;
+  }
+  cc.textContent=url.length+' chars';
+  const qi=url.indexOf('?');
+  if(qi<0){el.textContent=url;return;}
+  let html=`<span class="c-base">${url.slice(0,qi)}</span><span class="c-sep">?</span>`;
+  url.slice(qi+1).split('&').forEach((p,i)=>{
+    const [k,v]=p.split('=');
+    if(i)html+='<span class="c-sep">&amp;</span>';
+    html+=`<span class="c-key">${decodeURIComponent(k)}</span><span class="c-sep">=</span><span class="c-val">${decodeURIComponent(v)}</span>`;
+  });
+  el.innerHTML=html;
+  const pm={};url.slice(qi+1).split('&').forEach(p=>{const[k,v]=p.split('=');pm[decodeURIComponent(k)]=decodeURIComponent(v)});
+  updBK(pm);
+}
+
+function updBK(pm){
+  const tb=document.getElementById('bk-body');
+  const keys=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
+  if(!Object.keys(pm).length){tb.innerHTML='<tr><td colspan="3" style="color:var(--muted);text-align:center;padding:16px;font-size:12px">Completa el formulario</td></tr>';return;}
+  tb.innerHTML=keys.map(k=>{const v=pm[k];return`<tr><td><span class="tag tk">${k}</span></td><td><span class="tag ${v?'tv':'te'}">${v||'— vacío —'}</span></td><td style="color:var(--muted);font-size:11px">${descs[k]}</td></tr>`}).join('');
+}
+
+function copyURL(){
+  const url=buildURL();
+  if(!url){toast('⚠ Genera una URL válida primero','#ffb830');return;}
+  navigator.clipboard.writeText(url).then(()=>toast('✓ URL copiada al portapapeles'));
+}
+
+function saveHist(){
+  const url=buildURL();
+  if(!url){toast('⚠ Genera una URL válida primero','#ffb830');return;}
+  hist.unshift({url,ts:new Date().toLocaleString('es-EC')});
+  if(hist.length>50)hist=hist.slice(0,50);
+  try{localStorage.setItem('utm_hist',JSON.stringify(hist))}catch(e){}
+  toast('💾 Guardado en historial');
+}
+
+function clearForm(){
+  ['base_url','utm_campaign','utm_content','utm_term','prefix'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('utm_source').value='';
+  document.getElementById('utm_medium').value='';
+  upd();
+}
+
+function renderHist(){
+  const el=document.getElementById('hist-list');
+  if(!hist.length){el.innerHTML='<div class="no-hist">No hay URLs guardadas aún.<br>Genera y guarda desde el Builder.</div>';return;}
+  el.innerHTML=hist.map((h,i)=>`<div class="hist-item"><div><div class="hist-url">${h.url}</div><div class="hist-ts">${h.ts}</div></div><button class="cbtn" onclick="copyHI(${i})">copiar</button></div>`).join('');
+}
+
+function copyHI(i){navigator.clipboard.writeText(hist[i].url).then(()=>toast('✓ URL copiada'))}
+
+function clearHist(){
+  if(!confirm('¿Borrar todo el historial?'))return;
+  hist=[];
+  try{localStorage.setItem('utm_hist','[]')}catch(e){}
+  renderHist();
+}
+
+function exportCSV(){
+  if(!hist.length){toast('⚠ No hay historial','#ffb830');return;}
+  const rows=['URL,Fecha',...hist.map(h=>`"${h.url}","${h.ts}"`)].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([rows],{type:'text/csv'}));
+  a.download='utm_meta_historial.csv';a.click();
+}
+
+function switchTab(tab,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panel-'+tab).classList.add('active');
+  if(tab==='history')renderHist();
+}
+
+function toast(msg,color){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.background=color||'var(--success)';
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);
+}
+</script>
+</body>
+</html>
